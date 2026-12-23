@@ -17,6 +17,7 @@ from werkzeug.wrappers import Request
 
 import cepier
 import halloween
+import justmath
 import stonkle
 import www
 
@@ -35,6 +36,7 @@ SITES = {
     "cepier": cepier.create_app(),
     "stonkle": stonkle.create_app(),
     "halloween": halloween.create_app(),
+    "justmath": justmath.create_app(),
 }
 for name, site in SITES.items():
     site.secret_key = site_key(name)

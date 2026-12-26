@@ -1,4 +1,4 @@
-"""justmath.abrampierce.com: the Just Math prototype, one static page."""
+"""justmath.abrampierce.com: the Just Math prototype, and the App Store listing's privacy and support pages."""
 from pathlib import Path
 
 from flask import Flask, redirect
@@ -13,6 +13,15 @@ def create_app():
     @app.route("/index.html")
     def index():
         return (HERE / "index.html").read_text(), 200, {"Content-Type": "text/html; charset=utf-8"}
+
+    # the App Store listing's required pages
+    @app.route("/privacy")
+    def privacy():
+        return (HERE / "pages" / "privacy.html").read_text(), 200, {"Content-Type": "text/html; charset=utf-8"}
+
+    @app.route("/support")
+    def support():
+        return (HERE / "pages" / "support.html").read_text(), 200, {"Content-Type": "text/html; charset=utf-8"}
 
     @app.errorhandler(404)
     def not_found(_):

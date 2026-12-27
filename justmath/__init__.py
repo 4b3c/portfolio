@@ -1,13 +1,12 @@
 """justmath.abrampierce.com: the Just Math landing page with the real app as a playable demo
 (/demo, built by justmath's scripts/export-demo.sh), and the App Store listing's privacy and
-support pages. /a, /b and /c are the three landing designs he is choosing between; / shows one."""
+support pages."""
 from pathlib import Path
 
 from flask import Flask, redirect, send_from_directory
 
 HERE = Path(__file__).parent
 PAGES, STATIC, DEMO = HERE / "pages", HERE / "static", HERE / "demo"
-HOME = "a"
 HTML = {"Content-Type": "text/html; charset=utf-8"}
 
 
@@ -19,11 +18,7 @@ def create_app():
 
     @app.route("/")
     def index():
-        return page(HOME)
-
-    @app.route("/<any(a, b, c):name>")
-    def landing(name):
-        return page(name)
+        return page("home")
 
     # the App Store listing's required pages
     @app.route("/privacy")

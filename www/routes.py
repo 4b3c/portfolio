@@ -8,6 +8,7 @@ from email.message import EmailMessage
 from flask import Blueprint, current_app, jsonify, redirect, render_template, request, url_for
 
 from . import visits
+from .turnstile import human
 
 main = Blueprint("main", __name__)
 
@@ -97,6 +98,11 @@ def contact():
         return jsonify(ok=False, error="Please fill in your name and a message."), 400
     if not EMAIL.fullmatch(email):
         return jsonify(ok=False, error="That email doesn't look quite right."), 400
+    secret = current_app.config["CONTACT_TURNSTILE_SECRET"]
+    if not secret:
+        current_app.logger.warning("CONTACT_TURNSTILE_SECRET isn't set; the note from %s wasn't checked", name)
+    elif not human(secret, form.get("cf-turnstile-response"), request.remote_addr):
+        return jsonify(ok=False, error="Couldn't check you're a person. Try sending again?"), 400
 
     if too_many("note", NOTES_PER_HOUR, request.remote_addr):
         return jsonify(ok=False, error="That's a lot of notes! Try again in a little while."), 429

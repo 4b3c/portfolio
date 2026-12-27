@@ -2,10 +2,7 @@
 (/demo, built by justmath's scripts/export-demo.sh), and the App Store listing's privacy and
 support pages. /support has the feedback form: Turnstile-checked, then emailed to him
 through the portfolio's mail account (www/routes.py send_mail)."""
-import json
 import os
-import urllib.parse
-import urllib.request
 from pathlib import Path
 
 from flask import Flask, current_app, jsonify, redirect, request, send_from_directory
@@ -13,6 +10,7 @@ from werkzeug.middleware.proxy_fix import ProxyFix
 
 from www.config import Config
 from www.routes import send_mail, too_many
+from www.turnstile import human
 
 HERE = Path(__file__).parent
 PAGES, STATIC, DEMO = HERE / "pages", HERE / "static", HERE / "demo"
@@ -23,21 +21,7 @@ HTML = {"Content-Type": "text/html; charset=utf-8"}
 # works with the test site key, so the live form refuses everything until it is set.
 TS_SITE = os.environ.get("TURNSTILE_SITE_KEY", "0x4AAAAAAHDaksomjdBmN0WC")
 TS_SECRET = os.environ.get("TURNSTILE_SECRET", "1x0000000000000000000000000000000AA")
-TS_VERIFY = "https://challenges.cloudflare.com/turnstile/v0/siteverify"
 NOTES_PER_HOUR = 5
-
-
-def human(token, ip):
-    """True if Turnstile says this token came from a person on this site."""
-    if not token:
-        return False
-    data = urllib.parse.urlencode({"secret": TS_SECRET, "response": token, "remoteip": ip or ""}).encode()
-    try:
-        with urllib.request.urlopen(TS_VERIFY, data, timeout=8) as r:
-            return bool(json.load(r).get("success"))
-    except Exception:
-        current_app.logger.exception("turnstile: couldn't verify")
-        return False
 
 
 def deliver(message, email, level):
@@ -85,7 +69,7 @@ def create_app():
         level = " ".join(form.get("level", "").split())[:100]
         if not message:
             return jsonify(ok=False, error="Write something first."), 400
-        if not human(form.get("cf-turnstile-response"), request.remote_addr):
+        if not human(TS_SECRET, form.get("cf-turnstile-response"), request.remote_addr):
             return jsonify(ok=False, error="Couldn't check you're a person. Reload and try again?"), 400
         if too_many("jm-feedback", NOTES_PER_HOUR, request.remote_addr):
             return jsonify(ok=False, error="That's a lot. Try again in a bit?"), 429

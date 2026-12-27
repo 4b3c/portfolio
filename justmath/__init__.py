@@ -18,9 +18,10 @@ HERE = Path(__file__).parent
 PAGES, STATIC, DEMO = HERE / "pages", HERE / "static", HERE / "demo"
 HTML = {"Content-Type": "text/html; charset=utf-8"}
 
-# Cloudflare Turnstile. Unset, these are Cloudflare's test keys, which always pass: fine
-# locally, no protection live, so .env must set both (the honeypot and rate limit still apply).
-TS_SITE = os.environ.get("TURNSTILE_SITE_KEY", "1x00000000000000000000AA")
+# Cloudflare Turnstile, widget "Just Math" for justmath.abrampierce.com. The site key is public.
+# The secret comes from .env; unset, it's Cloudflare's always-pass test secret, which only
+# works with the test site key, so the live form refuses everything until it is set.
+TS_SITE = os.environ.get("TURNSTILE_SITE_KEY", "0x4AAAAAAHDaksomjdBmN0WC")
 TS_SECRET = os.environ.get("TURNSTILE_SECRET", "1x0000000000000000000000000000000AA")
 TS_VERIFY = "https://challenges.cloudflare.com/turnstile/v0/siteverify"
 NOTES_PER_HOUR = 5

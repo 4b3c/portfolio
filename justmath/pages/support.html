@@ -19,7 +19,9 @@
   button { margin-top: 16px; font: inherit; font-weight: 600; padding: 11px 22px; border: 0; border-radius: 10px;
          background: #24324a; color: #fff; cursor: pointer; }
   button:disabled { opacity: .5; }
-  #said { margin-top: 12px; }
+  #said { margin-top: 12px; color: #c0392b; }
+  #sent { display: none; margin: 1em 0 2.5em; padding: 22px; border-radius: 12px; background: #fbfaf8;
+         border: 1px solid #d8d5cc; font-size: 1.1rem; font-weight: 600; }
 </style>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 </head>
@@ -38,8 +40,9 @@
   <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
   <div class="cf-turnstile" data-sitekey="{{TURNSTILE_SITE_KEY}}"></div>
   <button type="submit">Send</button>
-  <p id="said" role="status"></p>
+  <p id="said" role="alert"></p>
 </form>
+<div id="sent" role="status">Got it, thanks.</div>
 
 <h2>How do I open the next level?</h2>
 <p>Get 100 answers right in a level and the ones after it open. Some need a few stars as well;
@@ -56,16 +59,18 @@ restore it from.</p>
 <p>No account, no ads, no tracking. The details are in the
 <a href="/privacy">privacy policy</a>.</p>
 <script>
+// sent: the form goes and a note takes its place; another one means reloading the page
 const f = document.getElementById('write'), said = document.getElementById('said'), btn = f.querySelector('button');
 f.addEventListener('submit', async e => {
-  e.preventDefault(); btn.disabled = true; said.textContent = '';
+  e.preventDefault(); btn.disabled = true; btn.textContent = 'Sending...'; said.textContent = '';
+  let err = "It didn't send. Try again?";
   try {
     const r = await fetch('/feedback', { method: 'POST', body: new FormData(f) });
     const j = await r.json();
-    if (j.ok) { f.reset(); said.textContent = 'Got it, thanks.'; }
-    else said.textContent = j.error || 'It didn\'t send. Try again?';
-  } catch { said.textContent = 'It didn\'t send. Try again?'; }
-  btn.disabled = false; if (window.turnstile) turnstile.reset();
+    if (j.ok) { f.style.display = 'none'; const d = document.getElementById('sent'); d.style.display = 'block'; d.scrollIntoView({ block: 'center' }); return; }
+    err = j.error || err;
+  } catch {}
+  said.textContent = err; btn.disabled = false; btn.textContent = 'Send'; if (window.turnstile) turnstile.reset();
 });
 </script>
 </body>

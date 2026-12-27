@@ -25,6 +25,38 @@ contact.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('clic
 contact.addEventListener('click', (e) => { if (e.target === contact) closeContact(); });
 window.addEventListener('keydown', (e) => { if (state.contactOpen && e.code === 'Escape') closeContact(); });
 
+// Cloudflare Turnstile: its script loads, and each form's widget is drawn, the
+// first time someone starts typing in that form, so walking the forest never
+// waits on Cloudflare. The widget puts its token in the form as
+// cf-turnstile-response, which /contact checks. A token works once, so the
+// widget is reset after every send.
+const siteKey = contact.dataset.turnstileKey;
+let turnstileLoaded;
+function loadTurnstile() {
+  turnstileLoaded ??= new Promise((resolve, reject) => {
+    window.onTurnstileLoad = () => resolve(window.turnstile);
+    const script = document.createElement('script');
+    script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onTurnstileLoad';
+    script.async = true;
+    script.onerror = () => { turnstileLoaded = null; reject(); };
+    document.head.appendChild(script);
+  });
+  return turnstileLoaded;
+}
+function checker(form) {
+  let started = false;
+  let widget = null;                   // Turnstile's id for this form's widget, once drawn
+  form.addEventListener('focusin', () => {
+    if (started || !siteKey) return;
+    started = true;
+    loadTurnstile().then((turnstile) => {
+      widget = turnstile.render(form.querySelector('[data-turnstile]'),
+        { sitekey: siteKey, theme: 'light', size: 'flexible' });
+    }).catch(() => { started = false; });   // try again next time they type
+  });
+  return () => { if (widget !== null) window.turnstile.reset(widget); };
+}
+
 // Sends a form ([data-form] in `box`) to /contact with fetch, so the page
 // stays put, then swaps it for its [data-sent] thank-you. `where` says which
 // form it was, in the visit notes (visits.js).
@@ -32,6 +64,7 @@ function wire(box, where, onSent) {
   const form = box.querySelector('[data-form]');
   const sent = box.querySelector('[data-sent]');
   const status = box.querySelector('[data-status]');
+  const resetCheck = checker(form);
   const error = (text) => {
     status.textContent = text;
     status.style.color = '#aa3220';
@@ -60,6 +93,7 @@ function wire(box, where, onSent) {
     } catch (err) {
       error("Couldn't reach the mailbox. Check your connection and try again?");
     } finally {
+      resetCheck();
       send.disabled = false;
       send.textContent = 'send';
     }

@@ -9,15 +9,37 @@
          font-family: -apple-system, "Helvetica Neue", system-ui, sans-serif; line-height: 1.6; }
   h1 { font-size: 1.6rem; } h2 { font-size: 1.1rem; margin-top: 2em; }
   a { color: #2f6fe4; }
+  form { margin: 1em 0 2.5em; }
+  label { display: block; font-size: .95rem; margin: 14px 0 4px; }
+  textarea, input { width: 100%; box-sizing: border-box; font: inherit; color: inherit; padding: 10px 12px;
+         border: 1px solid #d8d5cc; border-radius: 10px; background: #fbfaf8; }
+  textarea { min-height: 140px; resize: vertical; }
+  .hp { position: absolute; left: -9999px; }
+  .cf-turnstile { margin-top: 16px; }
+  button { margin-top: 16px; font: inherit; font-weight: 600; padding: 11px 22px; border: 0; border-radius: 10px;
+         background: #24324a; color: #fff; cursor: pointer; }
+  button:disabled { opacity: .5; }
+  #said { margin-top: 12px; }
 </style>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 </head>
 <body>
 <h1>Support: Literally Just Math</h1>
 
-<p>One person makes this app. If something's broken, a question has the wrong answer, or it's
-missing something you want, tell me through the contact form on
-<a href="https://abrampierce.com">abrampierce.com</a>. Say which level it was and, if you can,
-the question.</p>
+<p>Something broken, a wrong answer, or a topic you want? Tell me here. I read all of them.</p>
+
+<form id="write">
+  <label for="message">What happened?</label>
+  <textarea id="message" name="message" required maxlength="5000"></textarea>
+  <label for="level">Which level? (if it was one)</label>
+  <input id="level" name="level" maxlength="100">
+  <label for="email">Your email, if you want a reply</label>
+  <input id="email" name="email" type="email" maxlength="200">
+  <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+  <div class="cf-turnstile" data-sitekey="{{TURNSTILE_SITE_KEY}}"></div>
+  <button type="submit">Send</button>
+  <p id="said" role="status"></p>
+</form>
 
 <h2>How do I open the next level?</h2>
 <p>Get 100 answers right in a level and the ones after it open. Some need a few stars as well;
@@ -33,5 +55,18 @@ restore it from.</p>
 <h2>Privacy</h2>
 <p>No account, no ads, no tracking. The details are in the
 <a href="/privacy">privacy policy</a>.</p>
+<script>
+const f = document.getElementById('write'), said = document.getElementById('said'), btn = f.querySelector('button');
+f.addEventListener('submit', async e => {
+  e.preventDefault(); btn.disabled = true; said.textContent = '';
+  try {
+    const r = await fetch('/feedback', { method: 'POST', body: new FormData(f) });
+    const j = await r.json();
+    if (j.ok) { f.reset(); said.textContent = 'Got it, thanks.'; }
+    else said.textContent = j.error || 'It didn\'t send. Try again?';
+  } catch { said.textContent = 'It didn\'t send. Try again?'; }
+  btn.disabled = false; if (window.turnstile) turnstile.reset();
+});
+</script>
 </body>
 </html>

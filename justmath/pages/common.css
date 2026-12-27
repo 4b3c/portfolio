@@ -1,0 +1,20 @@
+/* Shared by the landing pages: the app's own colours (mobile/src/theme.ts) and type. */
+:root{--bg:#f1f0ec;--card:#fbfaf8;--fg:#1d1d1f;--mute:#86857f;--line:#dddbd4;--key:#e5e3dd;
+  --blue:#2f6fed;--teal:#0ea5a4;--purple:#7c4dff;--green:#22a06b;--gold:#e0a100;--orange:#f06a2a;--pink:#d6409f;--red:#e5484d}
+@media (prefers-color-scheme:dark){:root{--bg:#202124;--card:#2b2c30;--fg:#ececec;--mute:#9a9aa0;--line:#38393e;--key:#323338}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.btn{display:inline-flex;align-items:center;gap:10px;background:var(--fg);color:var(--bg);text-decoration:none;font-weight:600;font-size:17px;padding:14px 22px;border-radius:14px;border:0;cursor:pointer}
+.btn svg{width:18px;height:18px;fill:currentColor}
+.btn small{font-weight:400;opacity:.7;font-size:15px}
+.mute{color:var(--mute)}
+.phone{width:390px;height:800px;max-width:100%;border-radius:44px;border:10px solid #111;background:var(--bg);overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.18);position:relative}
+.phone iframe{width:100%;height:100%;border:0;display:block}
+.shot{width:100%;border-radius:22px;border:1px solid var(--line);display:block}
+.dk{display:none}
+@media (prefers-color-scheme:dark){.lt{display:none}.dk{display:block}}
+footer{padding:40px 20px 50px;text-align:center;font-size:14px;color:var(--mute)}
+footer a{color:var(--mute);margin:0 8px}
+.flash{animation:flash 1.2s ease 2}
+@keyframes flash{50%{transform:scale(1.06)}}

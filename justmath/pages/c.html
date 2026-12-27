@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Literally Just Math</title>
+<meta name="description" content="A map of math, from 23 + 91 to differential equations. Play a few on this page, then get it for 99¢.">
+<link rel="icon" href="/static/icon.png"><link rel="apple-touch-icon" href="/static/icon.png">
+<link rel="stylesheet" href="/pages/common.css">
+<style>
+/* the page is one subway line: each section is a stop, the track changes colour as the math does */
+.line{max-width:860px;margin:0 auto;padding:60px 24px 0 24px;position:relative}
+.stop{position:relative;padding:0 0 80px 86px}
+.stop::before{content:"";position:absolute;left:24px;top:30px;bottom:-30px;width:12px;background:var(--c);border-radius:6px}
+.stop:last-child::before{display:none}
+.dot{position:absolute;left:0;top:0;width:60px;height:60px;border-radius:50%;background:var(--c);border:6px solid var(--bg);box-sizing:content-box;margin:-6px;display:grid;place-items:center;color:#fff;font-weight:700;font-size:20px;z-index:1}
+.dot.ring{background:var(--card);color:var(--c);box-shadow:inset 0 0 0 5px var(--c)}
+.stop h2{font-size:34px;letter-spacing:-.8px;line-height:1.1;margin:8px 0 12px}
+.stop p{font-size:19px;line-height:1.5;margin:0 0 10px;max-width:34ch}
+h1{font-size:60px;letter-spacing:-2px;line-height:1;margin:4px 0 16px}
+.fill{--p:0;width:120px;height:120px;border-radius:50%;background:conic-gradient(var(--blue) calc(var(--p)*1%),var(--line) 0);display:grid;place-items:center;margin-top:18px;transition:--p 2s}
+.fill span{width:96px;height:96px;border-radius:50%;background:var(--bg);display:grid;place-items:center;font-weight:700;font-size:24px;color:var(--blue)}
+.topics{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;max-width:520px}
+.topics span{padding:6px 12px;border-radius:20px;font-size:15px;font-weight:600;color:#fff}
+.stop .phone{margin-top:20px;height:min(780px,85svh)}
+@media (max-width:600px){.stop{padding-left:66px}.dot{width:44px;height:44px;font-size:16px}.stop::before{left:16px;width:10px;top:24px}h1{font-size:44px}.stop h2{font-size:28px}.stop .phone{width:calc(100vw - 90px);border-width:6px;border-radius:30px}}
+</style></head><body>
+<div class="line">
+  <div class="stop" style="--c:var(--blue)"><div class="dot">1</div>
+    <img src="/static/icon.png" alt="" style="width:64px;height:64px;border-radius:15px">
+    <h1>Literally<br>Just Math</h1>
+    <p>I wanted something to do on a plane that wasn't another round of the same puzzle game. So I made a map of math.</p>
+  </div>
+  <div class="stop" style="--c:var(--blue)"><div class="dot">2</div>
+    <h2>Get 100 right.</h2>
+    <p>The circle fills in, you get its stars, and the next ones open.</p>
+    <div class="fill" id="fill"><span id="pct">0</span></div>
+  </div>
+  <div class="stop" style="--c:var(--purple)"><div class="dot ring">3</div>
+    <h2>Try a few.</h2>
+    <p class="mute">This is the real app, right here.</p>
+    <div class="phone"><iframe src="/demo/" title="Just Math demo" loading="lazy"></iframe></div>
+  </div>
+  <div class="stop" style="--c:var(--orange)"><div class="dot">4</div>
+    <h2>It keeps going.</h2>
+    <p>66 levels on one map, all on the same number pad.</p>
+    <div class="topics">
+      <span style="background:var(--blue)">Carrying</span><span style="background:var(--blue)">Money</span><span style="background:var(--blue)">Binary</span>
+      <span style="background:var(--teal)">Fractions</span><span style="background:var(--teal)">Percentages</span><span style="background:var(--purple)">Equations</span>
+      <span style="background:var(--purple)">Quadratics</span><span style="background:var(--green)">Pythagoras</span><span style="background:var(--gold)">Trigonometry</span>
+      <span style="background:var(--pink)">Matrices</span><span style="background:var(--pink)">Eigenvalues</span><span style="background:var(--orange)">Derivatives</span>
+      <span style="background:var(--orange)">Integrals</span><span style="background:var(--red)">Differential equations</span>
+    </div>
+  </div>
+  <div class="stop" style="--c:var(--red)"><div class="dot">✓</div>
+    <h2>99¢, once.</h2>
+    <p class="mute">No ads, no account, no wifi needed. One person makes it; if it's missing something, tell me.</p>
+    <p style="margin-top:20px"><a class="btn" data-cta href="https://apps.apple.com/app/id6851868055">Get it on the App Store</a></p>
+  </div>
+</div>
+<footer>Literally Just Math by Abram Pierce · <a href="/support">Support</a><a href="/privacy">Privacy</a></footer>
+<script src="/pages/common.js"></script>
+<script>
+// stop 2's ring counts to 100 when it scrolls into view
+const f = document.getElementById('fill'), n = document.getElementById('pct');
+new IntersectionObserver((es, o) => { if (!es[0].isIntersecting) return; o.disconnect(); let p = 0;
+  const t = setInterval(() => { p = Math.min(100, p + 2); f.style.setProperty('--p', p); n.textContent = p; if (p === 100) { clearInterval(t); f.style.background = 'var(--blue)'; n.style.background = 'var(--blue)'; n.style.color = '#fff'; n.textContent = '1'; } }, 22);
+}, { threshold: .6 }).observe(f);
+</script>
+</body></html>
